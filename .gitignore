@@ -10,3 +10,9 @@ zone/
 kbz/
 localization.txt
 *.ipa
+# Preparation build output
+tools/bin/
+tools/astc-encoder/
+*.exe
+*.o
+*.a

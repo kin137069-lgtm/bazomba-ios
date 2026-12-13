@@ -23,38 +23,93 @@ belong to their owners.
 - Your own copy of Call of Duty: Black Ops on Steam, installed on a PC
   (DLC maps need the DLC owned on the same Steam account)
 - SideStore (or another way you normally sideload apps) to install the IPA
-- Enough free space on the phone for your game files
+- Enough free space on the phone for your game files (about 14 GB)
+- A PC with msys2 (Windows) or a Linux machine, for the preparation step
 
-## Guide: use your Steam game files
+**Raw Steam files do not work on the phone as they are.** The phone needs
+the zones converted to `.kbz` and the textures transcoded to ASTC. That is
+what the preparation script in this repo does, on your PC, from your own
+Steam installation. Skipping it means the game will not start.
 
-### 1. Find your game files on the PC
+## Guide: prepare your Steam game files
 
-In Steam, right-click the game → **Manage → Browse local files**.
-That opens your installation folder (usually
-`Steam\steamapps\common\Call of Duty Black Ops`).
+### 1. Install the game on Steam
 
-### 2. Prepare the BO1 folder
+Install Call of Duty: Black Ops (and any DLC you own) on Steam, then find
+the installation folder: right-click the game in Steam →
+**Manage → Browse local files**. It is usually
+`Steam\steamapps\common\Call of Duty Black Ops`.
 
-Make a new folder called `BO1` and copy these from your Steam installation
-into it, keeping the same structure:
+### 2. Get the tools (Windows: msys2)
+
+Download this repo (Code → Download ZIP, or `git clone`) and unzip it.
+
+On Windows, install [msys2](https://www.msys2.org/), open the
+**MSYS2 UCRT64** shell, and install the build tools once:
+
+```
+pacman -S mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-zlib mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja mingw-w64-ucrt-x86_64-python git
+```
+
+On Linux you need `g++`, the zlib headers, `cmake`, `python3`, and `git`
+from your package manager.
+
+### 3. Run the preparation script
+
+From the UCRT64 shell (or a Linux terminal), inside the unzipped repo:
+
+```
+./prepare.sh "/path/to/Steam/steamapps/common/Call of Duty Black Ops"
+```
+
+Use your real Steam path. The script, in order:
+
+1. Builds the preparation tools in `tools/ffconv/`
+   (`convert`, `kbzdump`, `iwi_to_astc`). On first run it also clones and
+   builds the ARM astc-encoder (Apache-2.0) into `tools/astc-encoder/`.
+2. Converts the Campaign + Zombies zones listed in `tools/zones-sp.txt`
+   from `.ff` to `.kbz` into `BO1/kbz/`, and validates every `.kbz` with
+   `kbzdump`. The 26 `en_mp_*` entries are multiplayer-only and are
+   skipped, so 120 listed zones become **94 `.kbz`** with all DLC.
+   Zones for DLC you do not own are reported as `MISSING` and skipped —
+   the script does not stop for them.
+3. Transcodes every texture in `main/*.iwd` from BC to ASTC (the iPhone
+   GPU cannot use the PC textures) into `BO1/main/`. This is the slow
+   part. It is resumable: run the script again and finished files are
+   skipped.
+4. Copies `localization.txt`, `main/fileSysCheck.cfg`, and
+   `zone/Common` + `zone/English` from your Steam install, then prints a
+   final file-count check.
+
+The finished folder looks like this:
 
 ```
 BO1/
   localization.txt
-  main/
+  main/            57 .iwd (ASTC textures) + fileSysCheck.cfg
   zone/
+    Common/        .ff files
+    English/       .ff files
+  kbz/             94 .kbz files
 ```
 
-Copy them from your own installation only. Do not rename anything inside.
+### 4. Check the counts
 
-### 3. Install the app
+Read the final check the script prints. With all DLC you should see
+57 `.iwd` in `main/` and 94 `.kbz` in `kbz/`. Fewer `.kbz` is normal if
+you do not own every DLC, as long as the script reported those zones as
+`MISSING` and nothing as `FAIL`. If anything says `FAIL`, do not copy the
+folder to the phone yet — open an issue with the log the script names.
+
+### 5. Install the app
 
 Download the latest IPA from the
 [Releases](../../releases) page and install it with SideStore.
 
-### 4. Put the BO1 folder on the phone
+### 6. Put the BO1 folder on the phone
 
-Copy the whole `BO1` folder into the app's Documents, so it sits at:
+Copy the whole prepared `BO1` folder into the app's Documents, so it
+sits at:
 
 ```
 On My iPhone / BO1 / BO1
@@ -64,12 +119,11 @@ The folder must be exactly there — not nested inside another folder.
 If you use LiveContainer, put `BO1` in the app's Documents inside
 LiveContainer instead.
 
-### 5. First launch: let it build
+### 7. First launch: let it build
 
 Open the app and let the first-launch building finish. It may look stuck
-but it is not. The app builds what it needs from your files by itself —
-you do not need to delete or rebuild anything by hand.
-Keep the app open until the menu appears. Later launches are fast.
+but it is not. Keep the app open until the menu appears. Later launches
+are fast.
 
 ## Controls
 
@@ -117,4 +171,7 @@ used SideStore or LiveContainer. Never attach game files to an issue.
 bazomba is based on
 [OpenBLOPS-NX](https://github.com/HDErick/OpenBLOPS-NX) by HDErick and
 NaGaa95, and is licensed under the GNU General Public License v3.0
-(see [LICENSE](LICENSE)).
+(see [LICENSE](LICENSE)). The preparation tools use the
+[ARM astc-encoder](https://github.com/ARM-software/astc-encoder)
+(Apache-2.0), which the script clones and builds on your PC; it is not
+included in this repo.
