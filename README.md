@@ -1,3 +1,5 @@
+<p align="center"><img src="icon.png" width="160" alt="BO1 app icon"></p>
+
 # bazomba — Black Ops on iPhone
 
 bazomba is a native iOS port that runs **Campaign and Zombies** on iPhone
