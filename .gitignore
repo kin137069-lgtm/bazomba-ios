@@ -1,0 +1,12 @@
+# Game data must never be committed to this repository.
+*.ff
+*.iwd
+*.kbz
+*.bik
+*.pak
+BO1/
+main/
+zone/
+kbz/
+localization.txt
+*.ipa
