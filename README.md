@@ -5,6 +5,26 @@
 bazomba is a native iOS port that runs **Campaign and Zombies** on iPhone
 (iPhone 11 and newer, iOS 17 or newer), with touch controls made for the phone.
 
+> [!IMPORTANT]
+> # 📋 SEND YOUR LOGS — THIS IS HOW THE GAME GETS BETTER
+>
+> **If you want this IPA to be more optimised, you need to send your logs.**
+>
+> Every iPhone is different, and every crash, black screen, lag spike, and
+> memory problem leaves its cause in the log files. Without your logs, the
+> problem on your phone cannot be seen, cannot be proven, and cannot be
+> fixed.
+>
+> **If nobody sends logs, this port will never reach its perfect form.**
+>
+> So whenever something goes wrong — or even when the game just runs badly —
+> open an issue here and attach your three log files from the same launch:
+> `ios-diag.log`, `kisakblack.log`, and `crash-report.log`, plus your iPhone
+> model, iOS version, installer, and build number. A photo helps if the
+> problem is something you can see.
+>
+> Your logs are what turn a broken build into a fixed one. Send them.
+
 ## Important: no game data is included
 
 This repository and its releases contain **only the app and this guide**.
